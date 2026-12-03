@@ -62,7 +62,7 @@ I highly recommend using Linux for testing the NTP server as Windows w32time was
 Windows is (in my opinion) not meant for microsecond accuracy as it has aggresive clock skewing and uses coarse polling intervals. To see the real accuracy of this
 NTP server, please test it from a Linux client using ntpdate or chrony. 
 
-You can verify the offset and responsiveness of your new Stratum 1 server from a Windows Command Prompt:
+You can verify the offset and responsiveness from a prompt:
 
 Linux: ntpdate -q 192.168.x.x
 Linux: chronyd -Q 'server 192.168.x.x iburst'
