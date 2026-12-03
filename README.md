@@ -1,3 +1,4 @@
+
 # ESP32-S3 Stratum 1 GPS NTP Server (ESPHome)
 
 This is a minimum viable product for a home-build stratum 1 NTP server. It runs on an ESP32-S3 with W5500 ethernet which also supports PoE. 
@@ -5,6 +6,7 @@ It uses the M8N-NEO GPS module, and I've added an 2.4" OLED screen so it's not j
 
 It's designed to integrate with Home Assistent using ESPhome. It runs a custom low-latency UDP NTP server written in C++ driven by hardware interrups from the GPS 1 Pulse Per Second (PPS) signal. 
 
+<img width="1600" height="940" alt="ESP32-NTP" src="https://github.com/user-attachments/assets/ec35113e-9638-41fa-a7ee-9169c90582f7" />
 ---
 
 # Features:
