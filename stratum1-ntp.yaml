@@ -1,0 +1,125 @@
+# Board: Generic ESP32-S3 Board (Generic)
+# Definition: definitions/boards/generic-esp32s3/manifest.yaml
+
+
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+    
+ota:
+  - platform: esphome
+
+
+esphome:
+  name: stratum1-ntp
+  friendly_name: Stratum 1 GPS NTP Server
+  includes:
+    - ntp_server.h
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          setup_ntp_server(41); // GPIO41 is the PPS pin
+      - delay: 2s
+      - uart.write:
+          id: gps_uart #The UART data enables PPS at 1Hz, 100ms pulse. M8N-NEO replica modules don't always have flash memory, sending this command at boot makes sure PPS is enabled, whatever kind of M8N-NEO you have. 
+          data: [0xB5, 0x62, 0x06, 0x31, 0x20, 0x00, 0x00, 0x01, 0x00, 0x00, 0x32, 0x00, 0x00, 0x00, 0x40, 0x42, 0x0F, 0x00, 0x40, 0x42, 0x0F, 0x00, 0x00, 0x00, 0x00, 0x00, 0xA0, 0x86, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x77, 0x00, 0x00, 0x00, 0x6C, 0x82]
+  on_loop:
+    then:
+      - lambda: |-
+          handle_ntp_packets();
+
+
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: arduino
+
+# W5500 Ethernet configuration for LilyGO T-ETH Elite (H744)
+ethernet:
+  type: W5500
+  clk_pin: GPIO48
+  mosi_pin: GPIO21
+  miso_pin: GPIO47
+  cs_pin: GPIO45
+  interrupt_pin: GPIO14
+  # Optional: configure a static IP for your NTP server. 
+  # manual_ip:
+  #   static_ip: 192.168.x.x
+  #   gateway: 192.168.x.x
+  #   subnet: 255.255.255.0
+
+logger:
+  baud_rate: 0 # Makes sure UART is free to prevent delay 
+
+# I2C configuration for for 2.42" OLED (SSD1309)
+i2c:
+  sda: GPIO17
+  scl: GPIO18
+  scan: true
+
+# UART configuration for NEO-M8N
+uart:
+  id: gps_uart
+  rx_pin: GPIO43  # Connects to TX pin on M8N-NEO
+  tx_pin: GPIO44  # Connects to RX pin on M8N-NEO
+  baud_rate: 9600
+
+# GPS configuration: 
+#   The lat/long are added so you can see if the GPS module sends a valid location. 
+#   The sattelite count is added because we need at least 4 sattelites for the M8N-NEO to calculate its exact position and time. Ideally you want 6-12+ sattelites.  
+gps:
+  uart_id: gps_uart
+  id: gps_module
+  latitude:
+    name: "GPS Latitude"
+    id: gps_lat
+  longitude:
+    name: "GPS Longitude"
+    id: gps_lon
+  satellites:
+    name: "GPS Satellites"
+    id: gps_sats
+
+#  Time configuration. I''m using UTC as it's the default standard for NTP servers but it will also change the timezone on the display to UTC. 
+time:
+  - platform: gps
+    id: gps_time
+    timezone: UTC
+    on_time_sync:
+      then:
+        - lambda: |-
+            auto now = id(gps_time).now();
+            if (now.is_valid()) {
+              sync_gps_epoch(now.timestamp);
+            }
+
+# Font for the display
+font:
+  - file: "gfonts://Roboto+Mono"
+    id: font_small
+    size: 12
+  - file: "gfonts://Roboto+Mono"
+    id: font_large
+    size: 18
+
+
+# Display configuration    
+display:
+  - platform: ssd1306_i2c
+    model: "SSD1306 128x64"
+    address: 0x3C
+    lambda: |-
+      it.print(0, 0, id(font_small), "STRATUM 1 NTP SERVER");
+      it.line(0, 14, 128, 14);
+      
+      auto now = id(gps_time).now();
+      if (now.is_valid() && time_valid) {
+        it.strftime(0, 18, id(font_large), "%H:%M:%S UTC", now);
+        it.strftime(0, 38, id(font_small), "%Y-%m-%d", now);
+      } else {
+        it.print(0, 22, id(font_small), "Wachten op GPS fix...");
+      }
+
+      it.printf(0, 52, id(font_small), "Sats:%2.0f PPS:%lu", id(gps_sats).state, (unsigned long)pps_count);
