@@ -26,16 +26,16 @@ It's designed to integrate with Home Assistent using ESPhome. It runs a custom l
 
 # Wiring & Pinout
 
-| Component | Pin | LilyGO T-ETH Elite (ESP32-S3) | Notes 
-| NEO-M8N GPS | VCC | 3V3 (or 5V depending on board) | Check your GPS module's voltage regulator 
-| NEO-M8N GPS | GND | GND | Common ground 
-| NEO-M8N GPS | TX | GPIO43 | UART RX on ESP32 
-| NEO-M8N GPS | RX | GPIO44 | UART TX on ESP32 
-| NEO-M8N GPS | PPS | GPIO41 | Hardware interrupt for 1Hz time pulse 
-| 2.42" OLED | VCC | 3V3 | Power 
-| 2.42" OLED | GND | GND | Common ground 
-| 2.42" OLED | SDA | GPIO17 | I2C Data 
-| 2.42" OLED | SCL | GPIO18 | I2C Clock 
+*| Component | Pin | LilyGO T-ETH Elite (ESP32-S3) | Notes 
+*| NEO-M8N GPS | VCC | 3V3 (or 5V depending on board) | Check your GPS module's voltage regulator 
+*| NEO-M8N GPS | GND | GND | Common ground 
+*| NEO-M8N GPS | TX | GPIO43 | UART RX on ESP32 
+*| NEO-M8N GPS | RX | GPIO44 | UART TX on ESP32 
+*| NEO-M8N GPS | PPS | GPIO41 | Hardware interrupt for 1Hz time pulse 
+*| 2.42" OLED | VCC | 3V3 | Power 
+*| 2.42" OLED | GND | GND | Common ground 
+*| 2.42" OLED | SDA | GPIO17 | I2C Data 
+*| 2.42" OLED | SCL | GPIO18 | I2C Clock 
 
 > Note: The W5500 Ethernet pins (GPIO48, GPIO21, GPIO47, GPIO45, GPIO14) are internally routed on the LilyGO T-ETH Elite board and require no manual wiring.
 > Second note: GPIO17 does not mean pin 17 on the header of the ESP32, please check the pinout before connecting things. 
