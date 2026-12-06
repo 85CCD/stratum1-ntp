@@ -17,45 +17,53 @@ Adds GPS latitude/longitude and sattelite count as sensors in Home Assistant
 
 ---
 
-# Bill of Materials 
-Microcontroller: LilyGO T-ETH Elite ESP32-S3 model: LILYGO-H744\
+# Bill of materials 
+Microcontroller: LilyGO ESP32, model LILYGO-H744\
 GPS Module: GY-GPSV3-NEO-M8N GNSS/GPS Module (If it has no PPS pin, you can solder it directly to pin 3 of the uBlox IC)\
 Display: 2.42" OLED Display 128x64 pixels (I2C, SSD1309/SSD1306 compatible, Model: ZJY-2.42OLEDWHITE\
 Wiring: F-F DuPont jumper wires. You could also solder the wires directly to the PCB. 
 
 ---
 
-# Wiring & Pinout
+# Wiring & pinout
 
 *| Component | Pin | LilyGO T-ETH Elite (ESP32-S3) | Notes \
 *| NEO-M8N GPS | VCC | 3V3 (or 5V depending on board) | Check your GPS module's voltage regulator \
-*| NEO-M8N GPS | GND | GND | Common ground \ 
+*| NEO-M8N GPS | GND | GND | Common ground \
 *| NEO-M8N GPS | TX | GPIO43 | UART RX on ESP32 \
 *| NEO-M8N GPS | RX | GPIO44 | UART TX on ESP32 \
 *| NEO-M8N GPS | PPS | GPIO41 | Hardware interrupt for 1Hz time pulse \
 *| 2.42" OLED | VCC | 3V3 | Power \
 *| 2.42" OLED | GND | GND | Common ground \
 *| 2.42" OLED | SDA | GPIO17 | I2C Data \
-*| 2.42" OLED | SCL | GPIO18 | I2C Clock \
+*| 2.42" OLED | SCL | GPIO18 | I2C Clock 
+
+My M8N-NEO did not have a PPS connection on the PCB. But don't worry, PPS is connected to pin 3 on the uBlox IC. To find pin 3, you start counting at the black dot in the bottom left corner and count counter-clockwise. You can see a trace from pin 3 running to a resistor on the PCB. So instead of soldering directly to pin 3 on the IC, I'm soldering to the resistor that's connected to pin 3. I'm using a PTO7 tip (0.8mm or 1/32", 370C or 700F) for these small connections. 
+
+<img width="1205" height="577" alt="inzoom-pin3" src="https://github.com/user-attachments/assets/95e4f238-4867-4d5b-b519-9c007611ed91" />
+
+Here's the grey PPS wire I've soldered to the resistor:
+
+<img width="645" height="479" alt="soldering" src="https://github.com/user-attachments/assets/cf643c71-c0bf-4c68-8244-3bfb8da27edc" />
 
 > Note: The W5500 Ethernet pins (GPIO48, GPIO21, GPIO47, GPIO45, GPIO14) are internally routed on the LilyGO T-ETH Elite board and require no manual wiring.\
-> Second note: GPIO17 does not mean pin 17 on the header of the ESP32, please check the pinout before connecting things. 
+> Second note: GPIO pins and pin header are not the same! GPIO01 does NOT mean pin 1, please check the pinout from your ESP32. 
 
 ---
 
-# Installation & Setup
+# Installation & setup
 
-1. Copy stratum1-ntp.yaml and ntp_server.h into your Home Assistant /config/esphome/ directory, ideally in a subdirectory. \
-2. Rename secrets.yaml.example to secrets.yaml (or add the entry to your existing ESPHome secrets.yaml) and paste your own API encryption key.\
-3. (Optional) Configure the manual_ip section in stratum1-ntp.yaml to give your NTP server a static IP address.\
-4. Compile and flash the firmware to your LilyGO T-ETH Elite via ESPHome.\
+1. Copy stratum1-ntp.yaml and ntp_server.h into your Home Assistant /config/esphome/ directory, ideally in a subdirectory. 
+2. Rename secrets.yaml.example to secrets.yaml (or add the entry to your existing ESPHome secrets.yaml) and paste your own API encryption key.
+3. (Optional) Configure the manual_ip section in stratum1-ntp.yaml to give your NTP server a static IP address.
+4. Compile and flash the firmware to your LilyGO T-ETH Elite via ESPHome.
 5. Place the GPS antenna near a window or outdoors. Once at least 4 satellites (ideally 6–12+) are locked, the PPS LED will start blinking once per second and the NTP server will become active on UDP Port 123.
 
 > Note: I've had M8N-NEOs where the LED did not blink while I picked up a PPS signal. The LED might have been broken, placed the wrong way, or incorrect resistors were used. This can be confusing as you might think the PPS is not working while it’s actually the LED that’s not working.  
 
 ---
 
-## Testing Your NTP Server 
+## Testing the NTP server 
 
 I highly recommend using Linux for testing the NTP server as Windows w32time was designed for Kerberos authentication where up to 5 minutes of time skew is acceptable.Windows is (in my opinion) not meant for microsecond accuracy as it has aggresive clock skewing and uses coarse polling intervals. To see the real accuracy of this NTP server, please test it from a Linux client using ntpdate or chrony. 
 
