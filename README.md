@@ -9,18 +9,18 @@ It runs on an ESP32-S3 with PoE ethernet. For GPS time the M8N-NEO GPS module is
 ---
 
 # Features:
-1. Actual Stratum-1 precision using hardware interrupts (IRAM_ATTR) on the 1PPS pin for microsecond precision.\
-2. Wired and PoE: using the W5500 ethernet chip on the LilyGO T-ETH Elite for low latency communication without wifi jitter. So it's one cable for both power and comminucation. \
-3. GPS PPS config: Sends UBX config bytes on boot to force a 1Hz 100ms PPS pulse. This way PPS even works on M8N-NEO clones without flash memory. \
-4. OLED 2.4" screen shows the actual time, so it's not just a network device. You could use it to sync your automatic/quartz watch! \
+1. Actual Stratum-1 precision using hardware interrupts (IRAM_ATTR) on the 1PPS pin for microsecond precision.
+2. Wired and PoE: using the ethernet chip on the LilyGO ESP32 for low latency communication without wifi jitter. So it's one cable for both power and comminucation. 
+3. GPS PPS config: Sends UBX config bytes on boot to force a 1Hz 100ms PPS pulse. This way PPS even works on M8N-NEO clones without flash memory. 
+4. OLED 2.4" screen shows the actual time, so it's not just a network device. You could use it to sync your automatic/quartz watch! 
 5. Adds GPS latitude/longitude and sattelite count as sensors in Home Assistant 
 
 ---
 
 # Bill of materials 
-Microcontroller: LilyGO ESP32, model LILYGO-H744\
-GPS Module: GY-GPSV3-NEO-M8N GNSS/GPS Module (If it has no PPS pin, you can solder it directly to pin 3 of the uBlox IC)\
-Display: 2.42" OLED Display 128x64 pixels (I2C, SSD1309/SSD1306 compatible, Model: ZJY-2.42OLEDWHITE\
+Microcontorller: LilyGO ESP32, model LILYGO-H744\
+GPS Module: GY-GPSV3-NEO-M8N GNSS/GPS Module. There was no header on my module, so soldering is required .\
+Display: 2.42" OLED Display 128x64 pixels (I2C, SSD1309/SSD1306 compatible)\
 Wiring: F-F DuPont jumper wires. You could also solder the wires directly to the PCB. 
 
 ---
@@ -38,7 +38,7 @@ Wiring: F-F DuPont jumper wires. You could also solder the wires directly to the
 *| 2.42" OLED | SDA | GPIO17 | I2C Data \
 *| 2.42" OLED | SCL | GPIO18 | I2C Clock 
 
-My M8N-NEO did not have a PPS connection on the PCB. But don't worry, PPS is connected to pin 3 on the uBlox IC. To find pin 3, you start counting at the black dot in the bottom left corner and count counter-clockwise. You can see a trace from pin 3 running to a resistor on the PCB. So instead of soldering directly to pin 3 on the IC, I'm soldering to the resistor that's connected to pin 3. I'm using a PTO7 tip (0.8mm or 1/32", 370C or 700F) for these small connections. 
+My M8N-NEO did not have a PPS connection on the PCB. But don't worry, PPS is connected to pin 3 on the uBlox IC. To find pin 3, you start counting at the black dot in the bottom left corner and count counter-clockwise. You can see a trace running from pin 3 to a resistor on the PCB. So instead of soldering directly to pin 3 on the IC, I'm soldering to the resistor that's connected to pin 3. This is much easier compared to soldering directly to a small pin. I'm using a PTO7 tip (0.8mm or 1/32", 370C or 700F) for these small connections on my soldering station. 
 
 <img width="1205" height="577" alt="inzoom-pin3" src="https://github.com/user-attachments/assets/95e4f238-4867-4d5b-b519-9c007611ed91" />
 
@@ -58,6 +58,8 @@ Here's the grey PPS wire I've soldered to the resistor:
 3. (Optional) Configure the manual_ip section in stratum1-ntp.yaml to give your NTP server a static IP address.
 4. Compile and flash the firmware to your LilyGO T-ETH Elite via ESPHome.
 5. Place the GPS antenna near a window or outdoors. Once at least 4 satellites (ideally 6–12+) are locked, the PPS LED will start blinking once per second and the NTP server will become active on UDP Port 123.
+
+In this setup Home Assistant and ESPHome are only used to deploy the code to the ESP32. HA or ESPHome are not involved in providing the NTP service and you could run the NTP server without a connection to HA or ESPHome. 
 
 > Note: I've had M8N-NEOs where the LED did not blink while I picked up a PPS signal. The LED might have been broken, placed the wrong way, or incorrect resistors were used. This can be confusing as you might think the PPS is not working while it’s actually the LED that’s not working.  
 
