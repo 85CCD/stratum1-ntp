@@ -9,11 +9,11 @@ It runs on an ESP32-S3 with PoE ethernet. For GPS time the M8N-NEO GPS module is
 ---
 
 # Features:
-Actual Stratum-1 precision using hardware interrupts (IRAM_ATTR) on the 1PPS pin for microsecond precision.\
-Wired and PoE: using the W5500 ethernet chip on the LilyGO T-ETH Elite for low latency communication without wifi jitter. So it's one cable for both power and comminucation. \
-GPS PPS config: Sends UBX config bytes on boot to force a 1Hz 100ms PPS pulse. This way PPS even works on M8N-NEO clones without flash memory. \
-OLED 2.4" screen shows the actual time, so it's not just a network device. You could use it to sync your automatic/quartz watch! \
-Adds GPS latitude/longitude and sattelite count as sensors in Home Assistant 
+1. Actual Stratum-1 precision using hardware interrupts (IRAM_ATTR) on the 1PPS pin for microsecond precision.\
+2. Wired and PoE: using the W5500 ethernet chip on the LilyGO T-ETH Elite for low latency communication without wifi jitter. So it's one cable for both power and comminucation. \
+3. GPS PPS config: Sends UBX config bytes on boot to force a 1Hz 100ms PPS pulse. This way PPS even works on M8N-NEO clones without flash memory. \
+4. OLED 2.4" screen shows the actual time, so it's not just a network device. You could use it to sync your automatic/quartz watch! \
+5. Adds GPS latitude/longitude and sattelite count as sensors in Home Assistant 
 
 ---
 
